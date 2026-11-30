@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { writeFileSync, renameSync } from 'node:fs';
+import { writeFileSync, renameSync, mkdirSync } from 'node:fs';
 
 const projectRef = process.argv[2];
 if (!projectRef) {
@@ -11,6 +11,7 @@ if (result.status !== 0 || !result.stdout.includes('reservations:')) {
   console.error('Type generation failed; existing types were kept. Check Supabase CLI authentication and schema.');
   process.exit(1);
 }
+mkdirSync('src/types', { recursive: true });
 const destination = 'src/types/database.types.ts';
 writeFileSync(`${destination}.tmp`, result.stdout);
 renameSync(`${destination}.tmp`, destination);
