@@ -3,7 +3,7 @@
 CSC 436 Project 4: a small REST API for creating, viewing, changing, and deleting fictional campus study room reservations. Express handles HTTP requests and Supabase PostgreSQL stores the actual records. There is no in-memory replacement database.
 
 **Repository:** https://github.com/hkhatib005/csc436-project4  
-**Production:** deployment pending
+**Production:** https://csc436-project4.vercel.app
 
 ## Technology stack
 
@@ -216,7 +216,7 @@ Open `requests.http` in VS Code with the REST Client extension for manual demons
 
 1. Sign in with `npx vercel login`.
 2. From the project directory, run `npx vercel link` and create/select `csc436-project4`.
-3. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as **Production** environment variables in the Vercel dashboard or with `npx vercel env add NAME production`. Paste values at the hidden prompt, never into a committed file. Mark the service role key sensitive.
+3. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as **Production** environment variables in the Vercel dashboard or with `npx vercel env add NAME --environment production`. Paste values at the hidden prompt, never into a committed file. Mark the service role key sensitive.
 4. Run `npx vercel --prod`. Vercel detects Express and imports the default export in root `app.ts`. It does not run `src/server.ts` or require a persistent server.
 5. Verify the production domain with an unauthenticated request, then run the production integration test above. The production URL must be public for the professor; any project deployment protection must allow access to it.
 
@@ -231,3 +231,45 @@ Official references: [Express on Vercel](https://vercel.com/docs/frameworks/back
 The expression `getSupabase().from('reservations').select('*').eq('id', id).maybeSingle()` selects the row with a validated UUID. `maybeSingle()` allows either one row or no row. No row becomes an `HttpError(404, 'Reservation not found')`; a real database error is thrown.
 
 Express 5 sends rejected async handlers to the one error handler. Expected `HttpError` values keep their status and message. Malformed JSON becomes 400. Unexpected errors become a generic 500 JSON response, so private database details never reach clients. The logger prints a completion line such as `GET /api/reservations 200 123.4ms`.
+
+
+## Verified results and rubric checklist
+
+Verified on November 29, 2026 (America/New_York):
+
+- [x] Express 5 and TypeScript; ESM imports throughout; default-exported `app.ts`.
+- [x] Actual Supabase PostgreSQL table, SQL constraints, enum, sample data, and RLS.
+- [x] Database types generated with Supabase CLI from the actual remote schema and used in queries.
+- [x] Welcome, list, status filtering, get-one, create, update, and delete endpoints.
+- [x] Correct 200, 201, 204 (empty body), 400, 404, and 500 handling.
+- [x] JSON parser, logging with method/full path/status/duration, centralized JSON error handler.
+- [x] Missing fields, UUIDs, calendar dates, statuses, and time range validation; malformed JSON handled.
+- [x] Server-only service role key, ignored local secrets, placeholder environment example.
+- [x] Direct anonymous Supabase table access verified denied (HTTP 401).
+- [x] Organized files, complete endpoint documentation, and manual `requests.http` examples.
+- [x] Public GitHub repository with meaningful implementation commits.
+- [x] Vercel production deployment; unauthenticated welcome request returned HTTP 200 JSON.
+- [x] Type checking and TypeScript build passed; all six automated test groups passed.
+- [x] 28 integration checks passed locally against real Supabase and 28 passed through the public production URL.
+- [x] Test-created reservations removed; original fictional sample rows kept.
+- [x] Dependency audit reported zero vulnerabilities; tracked-file secret scan passed.
+
+The controlled 500 path was tested locally using simulated database failures, rather than deliberately disrupting production. The live integration suite verifies all CRUD methods, both status filters, invalid bodies/UUIDs/statuses/dates/time ranges, malformed JSON, unknown routes, and missing reservations.
+
+Vercel hosting was deployed using the CLI. Automatic deployments on GitHub push are not connected; deploy later changes with `npx vercel --prod`.
+
+## Example request for the professor
+
+```bash
+curl --request POST 'https://csc436-project4.vercel.app/api/reservations' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "student_name": "Alex Example",
+    "room_name": "Library Room A",
+    "start_time": "2027-02-15T14:00:00Z",
+    "end_time": "2027-02-15T15:00:00Z",
+    "status": "confirmed"
+  }'
+```
+
+Expect **201 Created** and the saved reservation with its database-generated UUID and creation time. Copy the returned UUID to demonstrate GET, PUT, and DELETE.

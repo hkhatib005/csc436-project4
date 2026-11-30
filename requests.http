@@ -1,4 +1,5 @@
-@baseUrl = http://localhost:3000
+@baseUrl = https://csc436-project4.vercel.app
+# For local testing, change baseUrl to http://localhost:3000
 @missingId = 00000000-0000-4000-8000-000000000000
 
 ### Welcome: 200
