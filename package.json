@@ -1,0 +1,17 @@
+{
+  "name": "csc436-project4",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Campus Study Room Reservation REST API",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:live": "tsx scripts/test-live.ts",
+    "types:generate": "node scripts/generate-types.mjs"
+  }
+}
