@@ -1,0 +1,129 @@
+@baseUrl = http://localhost:3000
+@missingId = 00000000-0000-4000-8000-000000000000
+
+### Welcome: 200
+GET {{baseUrl}}/
+
+### All reservations: 200
+GET {{baseUrl}}/api/reservations
+
+### Confirmed filter: 200
+GET {{baseUrl}}/api/reservations?status=confirmed
+
+### Cancelled filter: 200
+GET {{baseUrl}}/api/reservations?status=cancelled
+
+### Create: 201. Run this before the requests using createReservation.response.
+# @name createReservation
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{
+  "student_name": "Morgan Fictional",
+  "room_name": "Library Room Demo",
+  "start_time": "2027-03-02T14:00:00Z",
+  "end_time": "2027-03-02T15:00:00Z",
+  "status": "confirmed"
+}
+
+### Get created reservation: 200
+GET {{baseUrl}}/api/reservations/{{createReservation.response.body.$.id}}
+
+### Update all editable fields: 200
+PUT {{baseUrl}}/api/reservations/{{createReservation.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "student_name": "Morgan Fictional",
+  "room_name": "Library Room Demo B",
+  "start_time": "2027-03-02T15:00:00Z",
+  "end_time": "2027-03-02T16:00:00Z",
+  "status": "cancelled"
+}
+
+### Delete only the demonstration row: 204, empty body
+DELETE {{baseUrl}}/api/reservations/{{createReservation.response.body.$.id}}
+
+### Get deleted reservation: 404
+GET {{baseUrl}}/api/reservations/{{createReservation.response.body.$.id}}
+
+### Missing record: 404
+GET {{baseUrl}}/api/reservations/{{missingId}}
+
+### Update missing record: 404
+PUT {{baseUrl}}/api/reservations/{{missingId}}
+Content-Type: application/json
+
+{"student_name":"Alex Example","room_name":"Demo Room","start_time":"2027-03-01T14:00:00Z","end_time":"2027-03-01T15:00:00Z","status":"confirmed"}
+
+### Delete missing record: 404
+DELETE {{baseUrl}}/api/reservations/{{missingId}}
+
+### Invalid UUID: 400
+GET {{baseUrl}}/api/reservations/not-a-uuid
+
+### Invalid UUID for PUT: 400
+PUT {{baseUrl}}/api/reservations/not-a-uuid
+Content-Type: application/json
+
+{}
+
+### Invalid UUID for DELETE: 400
+DELETE {{baseUrl}}/api/reservations/not-a-uuid
+
+### Invalid filter: 400
+GET {{baseUrl}}/api/reservations?status=pending
+
+### Missing fields on POST: 400
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{"student_name":"Alex Example"}
+
+### Missing fields on PUT: 400
+PUT {{baseUrl}}/api/reservations/{{missingId}}
+Content-Type: application/json
+
+{"status":"cancelled"}
+
+### Invalid status: 400
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{"student_name":"Alex Example","room_name":"Demo Room","start_time":"2027-03-01T14:00:00Z","end_time":"2027-03-01T15:00:00Z","status":"pending"}
+
+### Invalid calendar date: 400
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{"student_name":"Alex Example","room_name":"Demo Room","start_time":"2027-02-30T14:00:00Z","end_time":"2027-03-01T15:00:00Z","status":"confirmed"}
+
+### End equals start: 400
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{"student_name":"Alex Example","room_name":"Demo Room","start_time":"2027-03-01T14:00:00Z","end_time":"2027-03-01T14:00:00Z","status":"confirmed"}
+
+### End before start: 400
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{"student_name":"Alex Example","room_name":"Demo Room","start_time":"2027-03-01T14:00:00Z","end_time":"2027-03-01T13:00:00Z","status":"confirmed"}
+
+### Malformed JSON POST: 400
+POST {{baseUrl}}/api/reservations
+Content-Type: application/json
+
+{"student_name":
+
+### Malformed JSON PUT: 400
+PUT {{baseUrl}}/api/reservations/{{missingId}}
+Content-Type: application/json
+
+{"student_name":
+
+### Unknown route: 404
+GET {{baseUrl}}/api/not-found
+
+### 500 behavior is tested with npm test using a simulated database failure.
+### No public endpoint intentionally triggers a production error.
